@@ -29,7 +29,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-family: "Segoe UI", Arial, sans-serif;
             min-height: 100vh;
             background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
             color: var(--text);
@@ -439,19 +439,20 @@
     <script>
         // Danh sách 13 thành viên (bạn có thể điền link/đường dẫn ảnh vào trường avatar, ví dụ: "img/hoang.jpg")
         const INITIAL_PEOPLE = [
-            { id: 1, name: "Hoàng", dept: "Thành viên", color: "#ef4444", avatar: "" },
-            { id: 2, name: "Thu Huệ", dept: "KT", color: "#0ea5e9", avatar: "" },
-            { id: 3, name: "Thu Huyền", dept: "KH", color: "#16a34a", avatar: "" },
+            { id: 1, name: "Thiên Hoàng", dept: "IT", color: "#ef4444", avatar: "" },
+            { id: 2, name: "Thu Huệ", dept: "Kế toán", color: "#0ea5e9", avatar: "" },
+            { id: 3, name: "Thu Huyền", dept: "Kế hoạch", color: "#16a34a", avatar: "" },
             { id: 4, name: "Kiều Vân", dept: "ĐGNB", color: "#ec4899", avatar: "" },
-            { id: 5, name: "Kim Thi", dept: "NS", color: "#f59e0b", avatar: "" },
+            { id: 5, name: "Kim Thi", dept: "Nhân sự", color: "#f59e0b", avatar: "" },
             { id: 6, name: "Bích Liên", dept: "ĐGNB", color: "#8b5cf6", avatar: "" },
-            { id: 7, name: "Thu Vy", dept: "KH", color: "#f97316", avatar: "" },
-            { id: 8, name: "Khánh Ly", dept: "KT", color: "#10b981", avatar: "" },
-            { id: 9, name: "Trần Phượng", dept: "KH", color: "#f43f5e", avatar: "" },
+            { id: 7, name: "Thu Vy", dept: "Kế hoạch", color: "#f97316", avatar: "" },
+            { id: 8, name: "Khánh Ly", dept: "Kế toán", color: "#10b981", avatar: "" },
+            { id: 9, name: "Trần Phượng", dept: "Kế hoạch", color: "#f43f5e", avatar: "" },
             { id: 10, name: "Hồ Hải", dept: "IT", color: "#2563eb", avatar: "" },
-            { id: 11, name: "Trọng Lưu", dept: "NS", color: "#6366f1", avatar: "" },
+            { id: 11, name: "Trọng Lưu", dept: "Nhân sự", color: "#6366f1", avatar: "" },
             { id: 12, name: "Nguyễn Hiền", dept: "Y tế", color: "#14b8a6", avatar: "" },
-            { id: 13, name: "Đình Lân", dept: "KH", color: "#0284c7", avatar: "" }
+            { id: 12, name: "Nguyễn Thuận", dept: "Nhân sự", color: "#14b8a6", avatar: "" },
+            { id: 13, name: "Đình Lân", dept: "Kế hoạch", color: "#0284c7", avatar: "" }
         ];
 
         let remaining = [...INITIAL_PEOPLE];

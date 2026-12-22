@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quay Thăm Bốc Quà Noel</title>
+    <style>
+        :root {
+            --bg-top: #c7e6ff;
+            --bg-mid: #fff6ec;
+            --bg-bot: #ffe4e6;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --card-border: #fecaca;
+            --gold: #f59e0b;
+            --gold-light: #fde047;
+            --red: #dc2626;
+            --red-dark: #b91c1c;
+            --green: #16a34a;
+            --green-dark: #15803d;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng tuyết & pháo giấy */
+        #snow,
+        #confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        #snow {
+            z-index: 0;
+        }
+
+        #confetti {
+            z-index: 60;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 26px 16px 44px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        header h1 {
+            font-size: clamp(28px, 4vw, 44px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #b91c1c, #dc2626, #16a34a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 4px 18px rgba(220, 38, 38, 0.14);
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #475569;
+            font-size: 15.5px;
+            font-weight: 500;
+        }
+
+        /* Thanh điều khiển */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 13px 30px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-spin {
+            background: linear-gradient(135deg, #ef4444 0%, var(--red-dark) 100%);
+            color: #fff;
+            border: 3px solid var(--gold-light);
+            box-shadow: 0 8px 22px rgba(220, 38, 38, 0.35);
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            box-shadow: 0 10px 28px rgba(245, 158, 11, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #ffffff;
+            color: var(--text);
+            border: 2px solid #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .counter {
+            padding: 11px 20px;
+            border-radius: 999px;
+            background: #dcfce7;
+            border: 2px solid #4ade80;
+            color: var(--green-dark);
+            font-weight: 800;
+            font-size: 14.5px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12);
+        }
+
+        /* Lưới danh sách người tham gia */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 2px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ánh sáng vàng rực quét qua từng người */
+        .card.active {
+            background: linear-gradient(135deg, #fef08a 0%, #fed7aa 100%);
+            border-color: #ef4444;
+            transform: scale(1.07);
+            box-shadow: 0 0 26px rgba(245, 158, 11, 0.9), 0 0 12px rgba(239, 68, 68, 0.55);
+            z-index: 5;
+        }
+
+        .card.winner {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+            border-color: #dc2626;
+            color: #451a03;
+            transform: scale(1.09);
+            box-shadow: 0 0 38px rgba(245, 158, 11, 0.95), 0 0 65px rgba(220, 38, 38, 0.45);
+            z-index: 6;
+            animation: pulseWinner 0.85s ease-in-out infinite alternate;
+        }
+
+        .card.winner .dept {
+            color: #78350f;
+            font-weight: 700;
+        }
+
+        @keyframes pulseWinner {
+            from {
+                transform: scale(1.06);
+            }
+
+            to {
+                transform: scale(1.11);
+            }
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: #fff;
+            border: 3px solid #ffffff;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .info {
+            min-width: 0;
+        }
+
+        .name {
+            font-size: 16.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dept {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Lịch sử đã bốc */
+        .history-panel {
+            background: rgba(255, 255, 255, 0.88);
+            border: 2px solid #ffffff;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .history-panel h2 {
+            font-size: 17px;
+            color: var(--red-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-empty {
+            color: #94a3b8;
+            font-size: 14.5px;
+            font-style: italic;
+        }
+
+        .history-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff7ed;
+            border: 1.5px solid #fdba74;
+            color: #7c2d12;
+            padding: 6px 14px 6px 8px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .history-chip span.order {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--red);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Popup chúc mừng tươi sáng */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 430px;
+            background: linear-gradient(160deg, #ffffff 0%, #fff7ed 60%, #fee2e2 100%);
+            border: 3px solid var(--gold);
+            border-radius: 24px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(220, 38, 38, 0.25);
+            animation: popIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal .badge {
+            display: inline-block;
+            background: var(--green);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 5px 16px;
+            border-radius: 999px;
+            letter-spacing: 0.6px;
+            margin-bottom: 16px;
+        }
+
+        .modal .winner-avatar {
+            width: 102px;
+            height: 102px;
+            margin: 0 auto 14px;
+            font-size: 34px;
+            border: 4px solid var(--red);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+        }
+
+        .modal h3 {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--red-dark);
+            margin-bottom: 6px;
+        }
+
+        .modal p {
+            color: #475569;
+            font-size: 15.5px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 44px 16px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px dashed var(--red);
+            border-radius: 16px;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--red-dark);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="snow"></canvas>
+    <canvas id="confetti"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>🎄 QUAY THĂM BỐC QUÀ NOEL 🎁</h1>
+            <p>Ánh sáng sẽ chạy lần lượt và dừng ngẫu nhiên — người đã chọn sẽ tự động ẩn ở lượt sau</p>
+        </header>
+
+        <div class="controls">
+            <button id="spinBtn" class="btn btn-spin">🎅 QUAY THĂM</button>
+            <button id="resetBtn" class="btn btn-reset">↺ Xé nháp</button>
+            <button id="shuffleBtn" class="btn btn-reset">🔀 Xáo thứ tự</button>
+            <div id="counter" class="counter">Còn lại: 13 / 13 người</div>
+        </div>
+
+        <div id="grid" class="grid"></div>
+
+        <div class="history-panel">
+            <h2>✨ Quà đã có chủ</h2>
+            <div id="historyList" class="history-list">
+                <span class="history-empty">Trống.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup thông báo người trúng -->
+    <div id="modalBackdrop" class="modal-backdrop">
+        <div class="modal">
+            <div class="badge" id="modalRound">LƯỢT #1</div>
+            <div id="modalAvatar" class="avatar winner-avatar"></div>
+            <h3 id="modalName">Tên người trúng</h3>
+            <p id="modalDept">Bộ phận</p>
+            <button id="closeModalBtn" class="btn btn-spin" style="padding: 11px 28px; font-size: 15px;">
+                Tiếp tục
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách 13 thành viên (bạn có thể điền link/đường dẫn ảnh vào trường avatar, ví dụ: "img/hoang.jpg")
+        const INITIAL_PEOPLE = [
+            { id: 1, name: "Hoàng", dept: "Thành viên", color: "#ef4444", avatar: "" },
+            { id: 2, name: "Thu Huệ", dept: "KT", color: "#0ea5e9", avatar: "" },
+            { id: 3, name: "Thu Huyền", dept: "KH", color: "#16a34a", avatar: "" },
+            { id: 4, name: "Kiều Vân", dept: "ĐGNB", color: "#ec4899", avatar: "" },
+            { id: 5, name: "Kim Thi", dept: "NS", color: "#f59e0b", avatar: "" },
+            { id: 6, name: "Bích Liên", dept: "ĐGNB", color: "#8b5cf6", avatar: "" },
+            { id: 7, name: "Thu Vy", dept: "KH", color: "#f97316", avatar: "" },
+            { id: 8, name: "Khánh Ly", dept: "KT", color: "#10b981", avatar: "" },
+            { id: 9, name: "Trần Phượng", dept: "KH", color: "#f43f5e", avatar: "" },
+            { id: 10, name: "Hồ Hải", dept: "IT", color: "#2563eb", avatar: "" },
+            { id: 11, name: "Trọng Lưu", dept: "NS", color: "#6366f1", avatar: "" },
+            { id: 12, name: "Nguyễn Hiền", dept: "Y tế", color: "#14b8a6", avatar: "" },
+            { id: 13, name: "Đình Lân", dept: "KH", color: "#0284c7", avatar: "" }
+        ];
+
+        let remaining = [...INITIAL_PEOPLE];
+        let winners = [];
+        let isSpinning = false;
+        let lastWinnerId = null;
+
+        const gridEl = document.getElementById("grid");
+        const spinBtn = document.getElementById("spinBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const shuffleBtn = document.getElementById("shuffleBtn");
+        const counterEl = document.getElementById("counter");
+        const historyListEl = document.getElementById("historyList");
+        const modalBackdrop = document.getElementById("modalBackdrop");
+        const modalRound = document.getElementById("modalRound");
+        const modalAvatar = document.getElementById("modalAvatar");
+        const modalName = document.getElementById("modalName");
+        const modalDept = document.getElementById("modalDept");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function fillAvatar(el, person) {
+            el.style.background = `linear-gradient(135deg, ${person.color}, ${person.color}cc)`;
+            if (person.avatar) {
+                el.innerHTML = `<img src="${person.avatar}" alt="${person.name}">`;
+                el.querySelector("img").onerror = () => {
+                    el.textContent = getInitials(person.name);
+                };
+            } else {
+                el.textContent = getInitials(person.name);
+            }
+        }
+
+        function renderGrid() {
+            gridEl.innerHTML = "";
+            counterEl.textContent = `Còn lại: ${remaining.length} / ${INITIAL_PEOPLE.length} người`;
+
+            if (remaining.length === 0) {
+                gridEl.innerHTML = `<div class="empty-state">🎉 Đã bốc thăm hết tất cả 13 thành viên! Nhấn "Làm mới danh sách" để chơi lại.</div>`;
+                spinBtn.disabled = true;
+                shuffleBtn.disabled = true;
+                return;
+            }
+
+            spinBtn.disabled = false;
+            shuffleBtn.disabled = remaining.length <= 1;
+
+            remaining.forEach((person) => {
+                const card = document.createElement("div");
+                card.className = "card";
+                card.dataset.id = person.id;
+
+                const av = document.createElement("div");
+                av.className = "avatar";
+                fillAvatar(av, person);
+
+                const info = document.createElement("div");
+                info.className = "info";
+                info.innerHTML = `
+                    <div class="name">${person.name}</div>
+                    <div class="dept">${person.dept}</div>
+                `;
+
+                card.appendChild(av);
+                card.appendChild(info);
+                gridEl.appendChild(card);
+            });
+        }
+
+        function renderHistory() {
+            if (winners.length === 0) {
+                historyListEl.innerHTML = `<span class="history-empty">Trống.</span>`;
+                return;
+            }
+
+            historyListEl.innerHTML = winners
+                .map((p, idx) => `
+                    <div class="history-chip">
+                        <span class="order">${idx + 1}</span>
+                        <span>${p.name}${p.dept && p.dept !== "Thành viên" ? " - " + p.dept : ""}</span>
+                    </div>
+                `)
+                .join("");
+        }
+
+        function spin() {
+            if (isSpinning || remaining.length === 0) return;
+
+            if (lastWinnerId !== null) {
+                remaining = remaining.filter(p => p.id !== lastWinnerId);
+                lastWinnerId = null;
+                renderGrid();
+                if (remaining.length === 0) return;
+            }
+
+            const cards = Array.from(gridEl.querySelectorAll(".card"));
+            if (cards.length === 0) return;
+
+            if (cards.length === 1) {
+                finishSpin(0, cards);
+                return;
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resetBtn.disabled = true;
+            shuffleBtn.disabled = true;
+
+            const targetIndex = Math.floor(Math.random() * cards.length);
+            const fullRounds = 3 + Math.floor(Math.random() * 2);
+            const totalSteps = fullRounds * cards.length + targetIndex;
+
+            let currentStep = 0;
+
+            function tick() {
+                cards.forEach(c => c.classList.remove("active", "winner"));
+                const idx = currentStep % cards.length;
+                cards[idx].classList.add("active");
+
+                if (currentStep >= totalSteps) {
+                    finishSpin(idx, cards);
+                    return;
+                }
+
+                const progress = currentStep / totalSteps;
+                const delay = 55 + Math.pow(progress, 3) * 340;
+                currentStep++;
+                setTimeout(tick, delay);
+            }
+
+            tick();
+        }
+
+        function finishSpin(winnerIndex, cards) {
+            const winnerCard = cards[winnerIndex];
+            winnerCard.classList.remove("active");
+            winnerCard.classList.add("winner");
+
+            const winner = remaining[winnerIndex];
+            winners.push(winner);
+            lastWinnerId = winner.id;
+            renderHistory();
+            burstConfetti();
+
+            isSpinning = false;
+            resetBtn.disabled = false;
+            shuffleBtn.disabled = remaining.length <= 1;
+
+            setTimeout(() => {
+                modalRound.textContent = `LƯỢT #${winners.length}`;
+                fillAvatar(modalAvatar, winner);
+                modalName.textContent = winner.name;
+                modalDept.textContent = winner.dept === "Thành viên" ? "Chúc mừng bạn nhận quà Noel! 🎁" : `Bộ phận: ${winner.dept} • Chúc mừng Noel! 🎁`;
+                modalBackdrop.classList.add("show");
+                spinBtn.disabled = remaining.length <= 1;
+            }, 650);
+        }
+
+        function hideModalAndRemoveWinner() {
+            modalBackdrop.classList.remove("show");
+            if (lastWinnerId !== null) {
+                remaining = remaining.filter(p => p.id !== lastWinnerId);
+                lastWinnerId = null;
+                renderGrid();
+            }
+        }
+
+        closeModalBtn.addEventListener("click", hideModalAndRemoveWinner);
+        modalBackdrop.addEventListener("click", (e) => {
+            if (e.target === modalBackdrop) hideModalAndRemoveWinner();
+        });
+
+        spinBtn.addEventListener("click", spin);
+
+        resetBtn.addEventListener("click", () => {
+            if (isSpinning) return;
+            remaining = [...INITIAL_PEOPLE];
+            winners = [];
+            lastWinnerId = null;
+            renderGrid();
+            renderHistory();
+        });
+
+        function shuffleOrder() {
+            if (isSpinning || remaining.length <= 1) return;
+
+            for (let i = remaining.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+            }
+
+            renderGrid();
+        }
+
+        shuffleBtn.addEventListener("click", shuffleOrder);
+
+        renderGrid();
+        renderHistory();
+
+        // Hiệu ứng tuyết rơi sáng nhẹ
+        (() => {
+            const canvas = document.getElementById("snow");
+            const ctx = canvas.getContext("2d");
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 65 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 3.5 + 1.5,
+                speedY: Math.random() * 0.9 + 0.35,
+                speedX: Math.random() * 0.6 - 0.3,
+                alpha: Math.random() * 0.5 + 0.45
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, w, h);
+                for (const f of flakes) {
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+                    if (f.y > h) { f.y = -6; f.x = Math.random() * w; }
+                    if (f.x > w) f.x = 0;
+                    if (f.x < 0) f.x = w;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.shadowColor = "rgba(186, 230, 253, 0.8)";
+                    ctx.shadowBlur = 4;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        })();
+
+        // Hiệu ứng pháo giấy khi có người trúng
+        const confettiCanvas = document.getElementById("confetti");
+        const cCtx = confettiCanvas.getContext("2d");
+        let cw = confettiCanvas.width = window.innerWidth;
+        let ch = confettiCanvas.height = window.innerHeight;
+        window.addEventListener("resize", () => {
+            cw = confettiCanvas.width = window.innerWidth;
+            ch = confettiCanvas.height = window.innerHeight;
+        });
+
+        let confettis = [];
+        let confettiRunning = false;
+
+        function burstConfetti() {
+            const palette = ["#ef4444", "#f59e0b", "#fde047", "#16a34a", "#38bdf8", "#ec4899"];
+            for (let i = 0; i < 90; i++) {
+                confettis.push({
+                    x: cw / 2 + (Math.random() - 0.5) * 200,
+                    y: ch * 0.45,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -(Math.random() * 10 + 5),
+                    size: Math.random() * 7 + 4,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 14,
+                    life: 1
+                });
+            }
+            if (!confettiRunning) {
+                confettiRunning = true;
+                drawConfetti();
+            }
+        }
+
+        function drawConfetti() {
+            cCtx.clearRect(0, 0, cw, ch);
+            for (let i = confettis.length - 1; i >= 0; i--) {
+                const c = confettis[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += 0.32;
+                c.rot += c.vRot;
+                c.life -= 0.008;
+
+                if (c.life <= 0 || c.y > ch + 20) {
+                    confettis.splice(i, 1);
+                    continue;
+                }
+
+                cCtx.save();
+                cCtx.translate(c.x, c.y);
+                cCtx.rotate((c.rot * Math.PI) / 180);
+                cCtx.globalAlpha = c.life;
+                cCtx.fillStyle = c.color;
+                cCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+                cCtx.restore();
+            }
+            if (confettis.length > 0) {
+                requestAnimationFrame(drawConfetti);
+            } else {
+                confettiRunning = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

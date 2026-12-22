@@ -403,7 +403,7 @@
     <div class="container">
         <header>
             <h1>🎄 QUAY THĂM BỐC QUÀ NOEL 🎁</h1>
-            <p>Ánh sáng sẽ chạy lần lượt và dừng ngẫu nhiên — người đã chọn sẽ tự động ẩn ở lượt sau</p>
+            <p>Quy tắc: Nếu quay trúng quà của chính mình thì phải quay lại.</p>
         </header>
 
         <div class="controls">
@@ -439,7 +439,7 @@
     <script>
         // Danh sách 13 thành viên (bạn có thể điền link/đường dẫn ảnh vào trường avatar, ví dụ: "img/hoang.jpg")
         const INITIAL_PEOPLE = [
-            { id: 1, name: "Thiên Hoàng", dept: "IT", color: "#ef4444", avatar: "" },
+            { id: 1, name: "Hồ Hải", dept: "IT", color: "#2563eb", avatar: "" },
             { id: 2, name: "Thu Huệ", dept: "Kế toán", color: "#0ea5e9", avatar: "" },
             { id: 3, name: "Thu Huyền", dept: "Kế hoạch", color: "#16a34a", avatar: "" },
             { id: 4, name: "Kiều Vân", dept: "ĐGNB", color: "#ec4899", avatar: "" },
@@ -448,10 +448,10 @@
             { id: 7, name: "Thu Vy", dept: "Kế hoạch", color: "#f97316", avatar: "" },
             { id: 8, name: "Khánh Ly", dept: "Kế toán", color: "#10b981", avatar: "" },
             { id: 9, name: "Trần Phượng", dept: "Kế hoạch", color: "#f43f5e", avatar: "" },
-            { id: 10, name: "Hồ Hải", dept: "IT", color: "#2563eb", avatar: "" },
+            { id: 10, name: "Thiên Hoàng", dept: "IT", color: "#ef4444", avatar: "" },
             { id: 11, name: "Trọng Lưu", dept: "Nhân sự", color: "#6366f1", avatar: "" },
             { id: 12, name: "Nguyễn Hiền", dept: "Y tế", color: "#14b8a6", avatar: "" },
-            { id: 12, name: "Nguyễn Thuận", dept: "Nhân sự", color: "#14b8a6", avatar: "" },
+            { id: 14, name: "Nguyễn Thuận", dept: "Nhân sự", color: "#14b8a6", avatar: "" },
             { id: 13, name: "Đình Lân", dept: "Kế hoạch", color: "#0284c7", avatar: "" }
         ];
 
@@ -567,14 +567,31 @@
             shuffleBtn.disabled = true;
 
             const targetIndex = Math.floor(Math.random() * cards.length);
-            const fullRounds = 3 + Math.floor(Math.random() * 2);
-            const totalSteps = fullRounds * cards.length + targetIndex;
+            const totalSteps = 26 + Math.floor(Math.random() * 14); // Số lần nhảy sáng ngẫu nhiên (26 - 39 lần)
 
             let currentStep = 0;
+            let lastIdx = -1;
+
+            function getRandomNextIndex() {
+                if (cards.length <= 1) return 0;
+                let next;
+                do {
+                    next = Math.floor(Math.random() * cards.length);
+                } while (next === lastIdx); // Không nhảy trùng 2 lần liên tiếp vào cùng 1 người
+                return next;
+            }
 
             function tick() {
                 cards.forEach(c => c.classList.remove("active", "winner"));
-                const idx = currentStep % cards.length;
+
+                let idx;
+                if (currentStep >= totalSteps) {
+                    idx = targetIndex; // Bước cuối dừng đúng người trúng
+                } else {
+                    idx = getRandomNextIndex();
+                }
+
+                lastIdx = idx;
                 cards[idx].classList.add("active");
 
                 if (currentStep >= totalSteps) {

@@ -605,7 +605,7 @@
             counterEl.textContent = `Còn lại: ${peopleLeft} / ${INITIAL_PEOPLE.length} người`;
 
             if (peopleLeft === 0) {
-                gridEl.innerHTML = `<div class="empty-state">🎉 Đã bốc thăm hết tất cả ${INITIAL_PEOPLE.length} thành viên! Nhấn "Xé nháp" để chơi lại.</div>`;
+                gridEl.innerHTML = `<div class="empty-state">🎉 Quá dzui! Đã bốc hết ${INITIAL_PEOPLE.length} món quà!.</div>`;
                 spinBtn.disabled = true;
                 shuffleBtn.disabled = true;
                 return;
@@ -679,14 +679,41 @@
             renderHistory();
         }
 
+        // Tỉ lệ cố định rơi vào nhóm ô vui vẻ (0.45 = 45%, còn 55% rơi vào người)
+        const FUN_CHANCE = 0.40;
+
         function pickWeightedIndex(items) {
-            const totalWeight = items.reduce((sum, item) => sum + (item.weight || 1), 0);
+            const funIndices = [];
+            const peopleIndices = [];
+
+            items.forEach((item, idx) => {
+                if (item.isFun) funIndices.push(idx);
+                else peopleIndices.push(idx);
+            });
+
+            // Phòng trường hợp chỉ còn 1 trong 2 nhóm
+            if (peopleIndices.length === 0) return pickByWeight(items, funIndices);
+            if (funIndices.length === 0) return pickRandom(peopleIndices);
+
+            // Bước 1: Chọn nhóm theo tỉ lệ cố định (45% vui vẻ / 55% người)
+            if (Math.random() < FUN_CHANCE) {
+                return pickByWeight(items, funIndices);
+            }
+            return pickRandom(peopleIndices);
+        }
+
+        function pickByWeight(items, indices) {
+            const totalWeight = indices.reduce((sum, i) => sum + (items[i].weight || 1), 0);
             let r = Math.random() * totalWeight;
-            for (let i = 0; i < items.length; i++) {
+            for (const i of indices) {
                 r -= (items[i].weight || 1);
                 if (r <= 0) return i;
             }
-            return items.length - 1;
+            return indices[indices.length - 1];
+        }
+
+        function pickRandom(indices) {
+            return indices[Math.floor(Math.random() * indices.length)];
         }
 
         function spin() {

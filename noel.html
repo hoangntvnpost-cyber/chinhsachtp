@@ -458,6 +458,18 @@
                 font-size: 14px;
             }
         }
+
+        .fun-box {
+            margin: -10px 0 20px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fef9c3;
+            border: 2px dashed #f59e0b;
+            color: #92400e;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.45;
+        }
     </style>
 </head>
 
@@ -495,6 +507,7 @@
             <div id="modalAvatar" class="avatar winner-avatar"></div>
             <h3 id="modalName">Tên người trúng</h3>
             <p id="modalDept">Bộ phận</p>
+            <div id="modalFun" class="fun-box"></div>
             <button id="closeModalBtn" class="btn btn-spin" style="padding: 11px 28px; font-size: 15px;">
                 Tiếp tục
             </button>
@@ -717,6 +730,7 @@
                 fillAvatar(modalAvatar, winner);
                 modalName.textContent = winner.name;
                 modalDept.textContent = winner.dept === "Thành viên" ? "Chúc mừng bạn nhận quà Noel! 🎁" : `Bộ phận: ${winner.dept} • Chúc Noel vui vẻ! 🎁`;
+                modalFun.innerHTML = getRandomFunEvent(winner);
                 modalBackdrop.classList.add("show");
                 spinBtn.disabled = remaining.length <= 1;
             }, 650);
@@ -867,6 +881,21 @@
             } else {
                 confettiRunning = false;
             }
+        }
+
+        const modalFun = document.getElementById("modalFun");
+
+        const FUN_EVENTS = [
+            "🍺 Mời bạn uống 1 ly bia!",
+            "💸 Mời bạn xung quỹ 5 chục!",
+            "💸 Mời bạn xung quỹ 7 chục!",
+            "💸 Mời bạn xung quỹ 9 chục!",
+            "🎁 Bạn nhận được 1 xị từ 1 người chỉ định bất kỳ!"
+        ];
+
+        function getRandomFunEvent(winner) {
+            const event = FUN_EVENTS[Math.floor(Math.random() * FUN_EVENTS.length)];
+            return event;
         }
     </script>
 </body>

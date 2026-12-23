@@ -29,7 +29,7 @@
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
+            font-family: Segoe UI, Arial, sans-serif;
             min-height: 100vh;
             background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
             color: var(--text);
@@ -460,15 +460,33 @@
         }
 
         .fun-box {
-            margin: -10px 0 20px;
-            padding: 12px 14px;
+            margin: 8px 0 22px;
+            padding: 16px 14px;
             border-radius: 12px;
             background: #fef9c3;
             border: 2px dashed #f59e0b;
             color: #92400e;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: 800;
-            line-height: 1.45;
+            line-height: 1.5;
+        }
+
+        .card.fun-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px dashed #f59e0b;
+        }
+
+        .card.fun-card .avatar {
+            font-size: 24px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .card.fun-card .name {
+            color: #92400e;
+        }
+
+        .card.fun-card .dept {
+            color: #b45309;
         }
     </style>
 </head>
@@ -507,7 +525,7 @@
             <div id="modalAvatar" class="avatar winner-avatar"></div>
             <h3 id="modalName">Tên người trúng</h3>
             <p id="modalDept">Bộ phận</p>
-            <div id="modalFun" class="fun-box"></div>
+            <div id="modalFun" class="fun-box" style="display: none;"></div>
             <button id="closeModalBtn" class="btn btn-spin" style="padding: 11px 28px; font-size: 15px;">
                 Tiếp tục
             </button>
@@ -515,7 +533,14 @@
     </div>
 
     <script>
-        // Danh sách 13 thành viên (bạn có thể điền link/đường dẫn ảnh vào trường avatar, ví dụ: "img/hoang.jpg")
+        const FUN_CARDS = [
+            { id: 101, isFun: true, weight: 4, icon: "🍺", name: "Lượt góp dzui", dept: "Uống 1 ly bia", text: "🍺 Trân trọng mời uống 1 ly bia, 2-3 dzô", color: "#f59e0b" },
+            { id: 102, isFun: true, weight: 2, icon: "💸", name: "Ủa? Sao dzợ, sao sao ", dept: "Xung quỹ 5 chục", text: "💸 Trân trọng mời xung quỹ 5 chục.", color: "#ea580c" },
+            { id: 103, isFun: true, weight: 2, icon: "💸", name: "Sao xui", dept: "Xung quỹ 7 chục", text: "💸 Cảm ơn và xin mời xung quỹ 7 chục.", color: "#d97706" },
+            { id: 104, isFun: true, weight: 1, icon: "💸", name: "Sao lãng xẹt", dept: "Xung quỹ 9 chục", text: "💸 Quá sướng và xin mời xung quỹ 9 chục.", color: "#dc2626" },
+            { id: 105, isFun: true, weight: 1, icon: "🎁", name: "Sao may mắn", dept: "Nhận 1 xị", text: "🎁 Dân may gặp may: nhận 1 xị từ 1 người chỉ định bất kỳ, không trùng!", color: "#16a34a" },
+            { id: 106, isFun: true, weight: 3, icon: "🥰", name: "Pót-cát chia sẻ", dept: "Vài lời muốn nói", text: "❤️ Bạn có 2 phút để chia sẻ cảm xúc, chữa rách tâm hồn!", color: "#ea580c" }
+        ];
         const INITIAL_PEOPLE = [
             { id: 1, name: "Hồ Hải", dept: "IT", color: "#2563eb", avatar: "" },
             { id: 2, name: "Thu Huệ", dept: "Kế toán", color: "#0ea5e9", avatar: "" },
@@ -534,7 +559,8 @@
             { id: 15, name: "Ngọc Tân", dept: "CB đường lối", color: "#8b5cf6", avatar: "" }
         ];
 
-        let remaining = [...INITIAL_PEOPLE];
+        const modalFun = document.getElementById("modalFun");
+        let remaining = [...INITIAL_PEOPLE, ...FUN_CARDS];
         let winners = [];
         let isSpinning = false;
         let lastWinnerId = null;
@@ -572,10 +598,11 @@
 
         function renderGrid() {
             gridEl.innerHTML = "";
-            counterEl.textContent = `Còn lại: ${remaining.length} / ${INITIAL_PEOPLE.length} người`;
+            const peopleLeft = remaining.filter(item => !item.isFun).length;
+            counterEl.textContent = `Còn lại: ${peopleLeft} / ${INITIAL_PEOPLE.length} người`;
 
-            if (remaining.length === 0) {
-                gridEl.innerHTML = `<div class="empty-state">🎉 Đã bốc thăm hết tất cả 13 thành viên! Nhấn "Làm mới danh sách" để chơi lại.</div>`;
+            if (peopleLeft === 0) {
+                gridEl.innerHTML = `<div class="empty-state">🎉 Đã bốc thăm hết tất cả ${INITIAL_PEOPLE.length} thành viên! Nhấn "Xé nháp" để chơi lại.</div>`;
                 spinBtn.disabled = true;
                 shuffleBtn.disabled = true;
                 return;
@@ -584,20 +611,24 @@
             spinBtn.disabled = false;
             shuffleBtn.disabled = remaining.length <= 1;
 
-            remaining.forEach((person) => {
+            remaining.forEach((item) => {
                 const card = document.createElement("div");
-                card.className = "card";
-                card.dataset.id = person.id;
+                card.className = item.isFun ? "card fun-card" : "card";
+                card.dataset.id = item.id;
 
                 const av = document.createElement("div");
                 av.className = "avatar";
-                fillAvatar(av, person);
+                if (item.isFun) {
+                    av.textContent = item.icon;
+                } else {
+                    fillAvatar(av, item);
+                }
 
                 const info = document.createElement("div");
                 info.className = "info";
                 info.innerHTML = `
-                    <div class="name">${person.name}</div>
-                    <div class="dept">${person.dept}</div>
+                    <div class="name">${item.name}</div>
+                    <div class="dept">${item.dept}</div>
                 `;
 
                 card.appendChild(av);
@@ -645,11 +676,21 @@
             renderHistory();
         }
 
+        function pickWeightedIndex(items) {
+            const totalWeight = items.reduce((sum, item) => sum + (item.weight || 1), 0);
+            let r = Math.random() * totalWeight;
+            for (let i = 0; i < items.length; i++) {
+                r -= (items[i].weight || 1);
+                if (r <= 0) return i;
+            }
+            return items.length - 1;
+        }
+
         function spin() {
             if (isSpinning || remaining.length === 0) return;
 
             if (lastWinnerId !== null) {
-                remaining = remaining.filter(p => p.id !== lastWinnerId);
+                remaining = remaining.filter(p => p.isFun || p.id !== lastWinnerId);
                 lastWinnerId = null;
                 renderGrid();
                 if (remaining.length === 0) return;
@@ -668,8 +709,8 @@
             resetBtn.disabled = true;
             shuffleBtn.disabled = true;
 
-            const targetIndex = Math.floor(Math.random() * cards.length);
-            const totalSteps = 26 + Math.floor(Math.random() * 14); // Số lần nhảy sáng ngẫu nhiên (26 - 39 lần)
+            const targetIndex = pickWeightedIndex(remaining);
+            const totalSteps = 26 + Math.floor(Math.random() * 14);
 
             let currentStep = 0;
             let lastIdx = -1;
@@ -679,7 +720,7 @@
                 let next;
                 do {
                     next = Math.floor(Math.random() * cards.length);
-                } while (next === lastIdx); // Không nhảy trùng 2 lần liên tiếp vào cùng 1 người
+                } while (next === lastIdx);
                 return next;
             }
 
@@ -688,7 +729,7 @@
 
                 let idx;
                 if (currentStep >= totalSteps) {
-                    idx = targetIndex; // Bước cuối dừng đúng người trúng
+                    idx = targetIndex;
                 } else {
                     idx = getRandomNextIndex();
                 }
@@ -715,31 +756,52 @@
             winnerCard.classList.remove("active");
             winnerCard.classList.add("winner");
 
-            const winner = remaining[winnerIndex];
-            winners.push(winner);
-            lastWinnerId = winner.id;
-            renderHistory();
+            const item = remaining[winnerIndex];
+            lastWinnerId = item.id;
             burstConfetti();
 
             isSpinning = false;
             resetBtn.disabled = false;
             shuffleBtn.disabled = remaining.length <= 1;
 
-            setTimeout(() => {
-                modalRound.textContent = `LƯỢT #${winners.length}`;
-                fillAvatar(modalAvatar, winner);
-                modalName.textContent = winner.name;
-                modalDept.textContent = winner.dept === "Thành viên" ? "Chúc mừng bạn nhận quà Noel! 🎁" : `Bộ phận: ${winner.dept} • Chúc Noel vui vẻ! 🎁`;
-                modalFun.innerHTML = getRandomFunEvent(winner);
-                modalBackdrop.classList.add("show");
-                spinBtn.disabled = remaining.length <= 1;
-            }, 650);
+            if (item.isFun) {
+                setTimeout(() => {
+                    modalRound.textContent = "LƯỢT VUI VẺ 🎉";
+                    modalAvatar.style.display = "none";
+                    modalName.style.display = "none";
+                    modalDept.style.display = "none";
+                    modalFun.style.display = "block";
+                    modalFun.innerHTML = `${item.text}<br><span style="font-size:13.5px;font-weight:600;color:#b45309;">Thêm lượt bốc quà!</span>`;
+                    closeModalBtn.textContent = "Quay tiếp";
+                    modalBackdrop.classList.add("show");
+                    spinBtn.disabled = false;
+                }, 650);
+            } else {
+                // Trúng người: đưa vào danh sách quà đã có chủ
+                winners.push(item);
+                renderHistory();
+                const peopleLeftAfter = remaining.filter(x => !x.isFun && x.id !== item.id).length;
+
+                setTimeout(() => {
+                    modalRound.textContent = `LƯỢT #${winners.length}`;
+                    modalAvatar.style.display = "flex";
+                    modalName.style.display = "block";
+                    modalDept.style.display = "block";
+                    modalFun.style.display = "none";
+                    fillAvatar(modalAvatar, item);
+                    modalName.textContent = item.name;
+                    modalDept.textContent = `Bộ phận: ${item.dept} • Chúc Noel vui vẻ! 🎁`;
+                    closeModalBtn.textContent = "Tiếp tục";
+                    modalBackdrop.classList.add("show");
+                    spinBtn.disabled = peopleLeftAfter === 0;
+                }, 650);
+            }
         }
 
         function hideModalAndRemoveWinner() {
             modalBackdrop.classList.remove("show");
             if (lastWinnerId !== null) {
-                remaining = remaining.filter(p => p.id !== lastWinnerId);
+                remaining = remaining.filter(p => p.isFun || p.id !== lastWinnerId);
                 lastWinnerId = null;
                 renderGrid();
             }
@@ -754,7 +816,7 @@
 
         resetBtn.addEventListener("click", () => {
             if (isSpinning) return;
-            remaining = [...INITIAL_PEOPLE];
+            remaining = [...INITIAL_PEOPLE, ...FUN_CARDS];
             winners = [];
             lastWinnerId = null;
             renderGrid();
@@ -881,21 +943,6 @@
             } else {
                 confettiRunning = false;
             }
-        }
-
-        const modalFun = document.getElementById("modalFun");
-
-        const FUN_EVENTS = [
-            "🍺 Trân trọng mời uống 1 ly bia",
-            "💸 Trân trọng mời xung quỹ 5 chục",
-            "💸 Cảm ơn và xin mời quỹ 7 chục",
-            "💸 Quá vui và xin mời xung quỹ 9 chục",
-            "🎁 Dân may gặp may nhận 1 xị từ 1 người chỉ định bất kỳ"
-        ];
-
-        function getRandomFunEvent(winner) {
-            const event = FUN_EVENTS[Math.floor(Math.random() * FUN_EVENTS.length)];
-            return event;
         }
     </script>
 </body>

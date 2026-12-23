@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quay Thăm Bốc Quà Noel</title>
+    <title>Bốc Quà Noel</title>
     <style>
         :root {
             --bg-top: #c7e6ff;
@@ -393,6 +393,71 @@
             font-weight: 800;
             color: var(--red-dark);
         }
+
+        .history-chip {
+            padding: 6px 8px 6px 8px;
+        }
+
+        .btn-remove-winner {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: #fed7aa;
+            color: #9a3412;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 2px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-remove-winner:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        /* Tối ưu mobile hiển thị 2 cột */
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 10px 32px;
+            }
+
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .card {
+                padding: 10px 9px;
+                gap: 8px;
+                border-radius: 12px;
+            }
+
+            .avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+                border-width: 2px;
+            }
+
+            .name {
+                font-size: 13.5px;
+            }
+
+            .dept {
+                font-size: 11.5px;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
 
@@ -402,7 +467,7 @@
 
     <div class="container">
         <header>
-            <h1>🎄 QUAY THĂM BỐC QUÀ NOEL 🎁</h1>
+            <h1>🎄 BỐC QUÀ NOEL 🎁</h1>
             <p>Quy tắc: Nếu quay trúng quà của chính mình thì phải quay lại.</p>
         </header>
 
@@ -410,7 +475,7 @@
             <button id="spinBtn" class="btn btn-spin">🎅 QUAY THĂM</button>
             <button id="resetBtn" class="btn btn-reset">↺ Xé nháp</button>
             <button id="shuffleBtn" class="btn btn-reset">🔀 Xáo thứ tự</button>
-            <div id="counter" class="counter">Còn lại: 13 / 13 người</div>
+            <div id="counter" class="counter">Còn lại: 15 / 15 người</div>
         </div>
 
         <div id="grid" class="grid"></div>
@@ -452,7 +517,8 @@
             { id: 11, name: "Trọng Lưu", dept: "Nhân sự", color: "#6366f1", avatar: "" },
             { id: 12, name: "Nguyễn Hiền", dept: "Y tế", color: "#14b8a6", avatar: "" },
             { id: 14, name: "Nguyễn Thuận", dept: "Nhân sự", color: "#14b8a6", avatar: "" },
-            { id: 13, name: "Đình Lân", dept: "Kế hoạch", color: "#0284c7", avatar: "" }
+            { id: 13, name: "Đình Lân", dept: "Kế hoạch", color: "#0284c7", avatar: "" },
+            { id: 15, name: "Ngọc Tân", dept: "CB đường lối", color: "#8b5cf6", avatar: "" }
         ];
 
         let remaining = [...INITIAL_PEOPLE];
@@ -535,12 +601,35 @@
 
             historyListEl.innerHTML = winners
                 .map((p, idx) => `
-                    <div class="history-chip">
-                        <span class="order">${idx + 1}</span>
-                        <span>${p.name}${p.dept && p.dept !== "Thành viên" ? " - " + p.dept : ""}</span>
-                    </div>
-                `)
+            <div class="history-chip">
+                <span class="order">${idx + 1}</span>
+                <span>${p.name}${p.dept && p.dept !== "Thành viên" ? " - " + p.dept : ""}</span>
+                <button type="button" class="btn-remove-winner" title="Xóa để quay lại" onclick="removeWinner(${p.id})">×</button>
+            </div>
+        `)
                 .join("");
+        }
+
+        function removeWinner(id) {
+            if (isSpinning) return;
+
+            const index = winners.findIndex(p => p.id === id);
+            if (index === -1) return;
+
+            const [person] = winners.splice(index, 1);
+
+            // Nếu người đó đã bị loại khỏi remaining thì thêm lại
+            if (!remaining.some(p => p.id === person.id)) {
+                remaining.push(person);
+            }
+
+            // Nếu người vừa xóa chính là người vừa quay ở lượt hiện tại
+            if (lastWinnerId === person.id) {
+                lastWinnerId = null;
+            }
+
+            renderGrid();
+            renderHistory();
         }
 
         function spin() {
